@@ -15,9 +15,7 @@ env:
   # Temporarily disabled SignPath due to account risk control:
   # SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
   SIGNPATH_API_TOKEN: ''
-  # 私有 Token 读取方式不启用。
-  # IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN || vars.IPINFO_TOKEN }}
-  IPINFO_TOKEN: ''
+  IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN || vars.IPINFO_TOKEN }}
   
 jobs:
   build:
@@ -29,26 +27,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # - platform: android
-            # os: ubuntu-24.04
-            # arch: arm64
-          # - platform: android
-            # os: ubuntu-24.04
-            # arch: amd64
-          # - platform: android
-            # os: ubuntu-24.04
-            # arch: arm
-          # - platform: android
-            # os: ubuntu-24.04
-            # arch: universal
+          - platform: android
+            os: ubuntu-24.04
+            arch: arm64
+          - platform: android
+            os: ubuntu-24.04
+            arch: amd64
+          - platform: android
+            os: ubuntu-24.04
+            arch: arm
+          - platform: android
+            os: ubuntu-24.04
+            arch: universal
           - platform: android
             os: ubuntu-24.04
             arch: arm64
             standard: true
-          # - platform: android
-            # os: ubuntu-24.04
-            # arch: amd64
-            # standard: true
+          - platform: android
+            os: ubuntu-24.04
+            arch: amd64
+            standard: true
           - platform: android
             os: ubuntu-24.04
             arch: arm
@@ -60,66 +58,66 @@ jobs:
           - platform: windows
             os: windows-2022
             arch: amd64
-            # sign: true
-          # - platform: windows
-            # os: windows-11-arm
-            # arch: arm64
-            # sign: true
-          # - platform: windows
-            # os: windows-2022
-            # arch: amd64
-            # compatible: true
+            sign: true
+          - platform: windows
+            os: windows-11-arm
+            arch: arm64
+            sign: true
+          - platform: windows
+            os: windows-2022
+            arch: amd64
+            compatible: true
           - platform: windows
             os: windows-2022
             arch: amd64
             standard: true
-            # sign: true
-          # - platform: windows
-            # os: windows-11-arm
-            # arch: arm64
-            # standard: true
-          # - platform: windows
-            # os: windows-2022
-            # arch: amd64
-            # compatible: true
-            # standard: true
-          # - platform: macos
-            # os: macos-26
-            # arch: arm64
-          # - platform: macos
-            # os: macos-26
-            # arch: amd64
-          # - platform: macos
-            # os: macos-26
-            # arch: arm64
-            # standard: true
-          # - platform: macos
-            # os: macos-26
-            # arch: amd64
-            # standard: true
-          # - platform: linux
-            # os: ubuntu-22.04
-            # arch: amd64
-          # - platform: linux
-            # os: ubuntu-24.04-arm
-            # arch: arm64
-          # - platform: linux
-            # os: ubuntu-22.04
-            # arch: amd64
-            # compatible: true
-          # - platform: linux
-            # os: ubuntu-22.04
-            # arch: amd64
-            # standard: true
-          # - platform: linux
-            # os: ubuntu-24.04-arm
-            # arch: arm64
-            # standard: true
-          # - platform: linux
-            # os: ubuntu-22.04
-            # arch: amd64
-            # compatible: true
-            # standard: true
+            sign: true
+          - platform: windows
+            os: windows-11-arm
+            arch: arm64
+            standard: true
+          - platform: windows
+            os: windows-2022
+            arch: amd64
+            compatible: true
+            standard: true
+          - platform: macos
+            os: macos-26
+            arch: arm64
+          - platform: macos
+            os: macos-26
+            arch: amd64
+          - platform: macos
+            os: macos-26
+            arch: arm64
+            standard: true
+          - platform: macos
+            os: macos-26
+            arch: amd64
+            standard: true
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+          - platform: linux
+            os: ubuntu-24.04-arm
+            arch: arm64
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+            compatible: true
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+            standard: true
+          - platform: linux
+            os: ubuntu-24.04-arm
+            arch: arm64
+            standard: true
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+            compatible: true
+            standard: true
 
     steps:
       - name: Checkout
@@ -154,14 +152,13 @@ jobs:
         if: matrix.platform == 'windows'
         run: git config --global core.longpaths true
 
-      # Android 私有 keystore 配置禁用。原配置需要 KEYSTORE、KEY_ALIAS、STORE_PASSWORD 和 KEY_PASSWORD 私密变量。
-      # - name: Setup Keystore (Android)
-      #   if: matrix.platform == 'android'
-      #   run: |
-      #     echo "${{ secrets.KEYSTORE }}" | base64 --decode > android/app/keystore.jks
-      #     echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/local.properties
-      #     echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> android/local.properties
-      #     echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/local.properties
+      - name: Setup Keystore (Android)
+        if: matrix.platform == 'android'
+        run: |
+          echo "${{ secrets.KEYSTORE }}" | base64 --decode > android/app/keystore.jks
+          echo "keyAlias=${{ secrets.KEY_ALIAS }}" >> android/local.properties
+          echo "storePassword=${{ secrets.STORE_PASSWORD }}" >> android/local.properties
+          echo "keyPassword=${{ secrets.KEY_PASSWORD }}" >> android/local.properties
           
       - name: Setup Java (Android)
         if: matrix.platform == 'android'
@@ -195,6 +192,7 @@ jobs:
               redirect(project.repositories)
           }
           EOF
+
       - name: Setup Android NDK
         if: matrix.platform == 'android'
         shell: bash
@@ -202,6 +200,7 @@ jobs:
           NDK_VERSION="28.2.13676358"
           yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" >/dev/null 2>&1 || true
           echo "ANDROID_NDK=${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
       - name: Install Dependencies (Linux)
         if: matrix.platform == 'linux'
         run: |
@@ -211,6 +210,7 @@ jobs:
             sudo apt-get update -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::ForceIPv4=true && break || sleep 5
           done
           sudo apt-get install -y -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::ForceIPv4=true --fix-missing libcurl4-openssl-dev ninja-build libgtk-3-dev rpm
+
       - name: Setup Golang
         uses: actions/setup-go@v6
         with:
@@ -261,6 +261,7 @@ jobs:
           echo "FLUTTER_ROOT=${FLUTTER_ROOT_VAL}" >> "${GITHUB_ENV}"
           echo "PUB_CACHE=${PUB_CACHE_VAL}" >> "${GITHUB_ENV}"
           "${FLUTTER_DIR}/bin/flutter" --version
+
       - name: Clear Pub Cache Credentials
         shell: bash
         run: rm -f ~/.pub-cache/credentials.json 2>/dev/null || true
@@ -271,6 +272,7 @@ jobs:
         run: |
           cd android
           flutter clean
+
       - name: Disable Swift Package Manager (macOS)
         if: matrix.platform == 'macos'
         run: flutter config --no-enable-swift-package-manager
@@ -279,13 +281,12 @@ jobs:
         if: matrix.platform != 'windows'
         shell: bash
         env:
-        # Sentry 私密变量注入禁用。
-        # SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SENTRY_DSN: ''
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           flutter pub get
           dart run build_runner build
           dart setup.dart ${{ matrix.platform }} --arch ${{ matrix.arch }} ${{ env.IS_STABLE == 'true' && '--env stable' || '' }} ${{ matrix.compatible == true && '--compatible' || '' }} ${{ matrix.standard == true && '--standard' || '' }}
+
       - name: Install SignPath (Windows)
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         shell: pwsh
@@ -299,12 +300,14 @@ jobs:
           [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
           Set-PSRepository -Name 'PSGallery' -InstallationPolicy Trusted
           Install-Module -Name SignPath -Force -Scope CurrentUser -Repository PSGallery
+
       - name: Set Signing Policy Slug (Windows)
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         shell: pwsh
         run: |
           $isStable = '${{ env.IS_STABLE }}' -eq 'true'
           $isPre = '${{ env.IS_PRERELEASE }}' -eq 'true'
+
           if ($isStable) {
             $exePolicy = "release-signing"
             $installerPolicy = "release-signing"
@@ -319,6 +322,7 @@ jobs:
           Write-Host "Setting INSTALLER_SIGNING_POLICY_SLUG to $installerPolicy"
           "EXE_SIGNING_POLICY_SLUG=$exePolicy" | Out-File -FilePath $env:GITHUB_ENV -Append
           "INSTALLER_SIGNING_POLICY_SLUG=$installerPolicy" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Build Core (Windows)
         if: matrix.platform == 'windows'
         shell: bash
@@ -326,6 +330,7 @@ jobs:
           flutter pub get
           dart run build_runner build
           dart setup.dart windows --arch ${{ matrix.arch }} --out core-only ${{ matrix.compatible == true && '--compatible' || '' }} ${{ matrix.standard == true && '--standard' || '' }}
+
       - name: Upload Unsigned Core
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         id: upload-core
@@ -364,6 +369,7 @@ jobs:
           $signedCoreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
           Write-Host "Signed Core SHA256 (TOKEN for Helper): $signedCoreHash"
           dart setup.dart windows --arch ${{ matrix.arch }} --out helper --core-hash $signedCoreHash ${{ matrix.compatible == true && '--compatible' || '' }} ${{ matrix.standard == true && '--standard' || '' }}
+
       - name: Upload Unsigned HelperService
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         id: upload-helper
@@ -399,9 +405,7 @@ jobs:
         if: matrix.platform == 'windows'
         shell: pwsh
         env:
-          # Sentry 私密变量注入禁用。
-          # SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          SENTRY_DSN: ''
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           $coreHash = (Get-FileHash libclash/windows/BettboxCore.exe -Algorithm SHA256).Hash.ToLower()
           Write-Host "Core SHA256: $coreHash"
@@ -429,6 +433,7 @@ jobs:
           }
           
           flutter @flutterArgs
+
       - name: Upload Unsigned Bettbox
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         id: upload-bettbox
@@ -465,6 +470,7 @@ jobs:
         shell: bash
         run: |
           dart windows/packaging/exe/package_windows.dart --arch ${{ matrix.arch }} ${{ matrix.compatible == true && '--compatible' || '' }} ${{ matrix.standard == true && '--standard' || '' }} --env ${{ env.IS_STABLE == 'true' && 'stable' || 'pre' }}
+
       - name: Find Installer Path
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         shell: pwsh
@@ -476,6 +482,7 @@ jobs:
           $installer = (Resolve-Path "dist/Bettbox-*-windows-$desc-setup.exe").Path
           echo "INSTALLER_PATH=$installer" | Out-File -FilePath $env:GITHUB_ENV -Append
           echo "INSTALLER_FILENAME=$(Split-Path -Leaf $installer)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Upload Unsigned Installer
         if: matrix.platform == 'windows' && matrix.sign == true && env.SIGNPATH_API_TOKEN != ''
         id: upload-installer
@@ -596,9 +603,11 @@ jobs:
         run: |
           cd dist
           find . -maxdepth 1 -type f -name 'Bettbox-*' -printf '%f\n' | sort | xargs -d '\n' sha256sum > sha256sums.txt
+
       - name: Generate release.md
         run: |
           printf '%s\n' "- Fixes and improvements" "- Recommended version update" > release.md
+
       - name: Patch release.md
         run: |
           version=$(echo "${{ github.ref_name }}" | sed 's/^v//')
@@ -608,6 +617,7 @@ jobs:
           else
             sed -e "s|BASE_VERSION|$base_version|g" -e "s|VERSION|$version|g" ./.github/release_template.md >> release.md
           fi
+
       - name: Detect existing release
         id: release
         if: ${{ env.SHOULD_RELEASE == 'true' }}
@@ -619,6 +629,7 @@ jobs:
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+
       - name: Release
         if: ${{ env.SHOULD_RELEASE == 'true' }}
         uses: softprops/action-gh-release@v3.0.0
