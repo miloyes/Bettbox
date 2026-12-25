@@ -242,11 +242,21 @@ class _ProfilesViewState extends ConsumerState<ProfilesView>
           ),
         ),
       );
-      final members = [
+      // 折叠时只保留选中成员所在的那一行：成员按 columns 分行，
+      // 选中成员在第几行就显示那一整行，其余行折叠。
+      // 窄屏单列时那一行只有选中成员自己，效果和原来一致。
+      final allMembers = [
         for (final member in bundle.members)
-          if (profiles.getProfile(member.id) case final target?
-              when expanded || target.id == currentProfileId)
-            target,
+          if (profiles.getProfile(member.id) case final target?) target,
+      ];
+      final selectedRow = allMembers.indexWhere(
+        (member) => member.id == currentProfileId,
+      );
+      final members = [
+        for (final (index, member) in allMembers.indexed)
+          if (expanded ||
+              (selectedRow >= 0 && index ~/ columns == selectedRow ~/ columns))
+            member,
       ];
       if (members.isEmpty) continue;
       final revealing = expanded && _expandingId == profile.id;
